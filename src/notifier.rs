@@ -48,9 +48,7 @@ impl LowBatteryNotifier {
             let pending: Vec<u8> = THRESHOLDS
                 .iter()
                 .copied()
-                .filter(|threshold| {
-                    dev.battery_percent <= *threshold && !fired.contains(threshold)
-                })
+                .filter(|threshold| dev.battery_percent <= *threshold && !fired.contains(threshold))
                 .collect();
             let Some(&lowest) = pending.last() else {
                 continue;
