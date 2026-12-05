@@ -1,10 +1,11 @@
 use crate::battery::DeviceInfo;
-use crate::config::{AppConfig, Language, Translations, tr};
+use crate::config::{AppConfig, Language, Translations, is_autostart_enabled, set_autostart, tr};
 use crate::tray::{TrayAction, TrayManager};
 use eframe::egui::{
     self, Align, Color32, CornerRadius, FontFamily, FontId, Layout, Margin, RichText, Stroke,
     StrokeKind, Vec2,
 };
+use std::sync::mpsc::Sender;
 use std::sync::{Arc, Mutex};
 
 const COLOR_BG: Color32 = Color32::from_rgb(0x1b, 0x1b, 0x1b);
@@ -55,9 +56,12 @@ impl Doc {
 pub struct SetupercentApp {
     devices: Arc<Mutex<Vec<DeviceInfo>>>,
     config: Arc<Mutex<AppConfig>>,
+    refresh_tx: Sender<()>,
     tray: TrayManager,
     last_tooltip: Option<String>,
     last_lang: Language,
+    autostart_enabled: bool,
+    hide_on_start: bool,
     active_tab: Tab,
     active_doc: Option<Doc>,
     app_icon: Option<egui::TextureHandle>,
@@ -73,11 +77,17 @@ impl SetupercentApp {
         cc: &eframe::CreationContext<'_>,
         devices: Arc<Mutex<Vec<DeviceInfo>>>,
         config: Arc<Mutex<AppConfig>>,
+        refresh_tx: Sender<()>,
+        start_minimized: bool,
     ) -> Self {
         Self::setup_custom_font(&cc.egui_ctx);
         Self::setup_visuals(&cc.egui_ctx);
         let lang = config.lock().unwrap().language;
         let tray = TrayManager::new(lang).expect("Не удалось инициализировать иконку в трее");
+        if start_minimized {
+            cc.egui_ctx
+                .send_viewport_cmd(egui::ViewportCommand::Visible(false));
+        }
         let app_icon =
             image::load_from_memory(include_bytes!("../assets/images/setupercent_icon.png"))
                 .ok()
@@ -99,9 +109,12 @@ impl SetupercentApp {
         Self {
             devices,
             config,
+            refresh_tx,
             tray,
             last_tooltip: None,
             last_lang: lang,
+            autostart_enabled: is_autostart_enabled(),
+            hide_on_start: start_minimized,
             active_tab: Tab::Home,
             active_doc: None,
             app_icon,
@@ -172,22 +185,31 @@ impl SetupercentApp {
 
     fn sync_tray_icon(&mut self, current_devices: &[DeviceInfo]) {
         let config = self.config.lock().unwrap();
-        let lang = config.language;
-        let t = tr(lang);
-        let active_device = current_devices
+        let t = tr(config.language);
+        let selected: Vec<&DeviceInfo> = current_devices
             .iter()
-            .find(|d| config.enabled_device_ids.contains(&d.id));
-        let current_percent = active_device.map(|d| d.battery_percent);
-        let tooltip = match active_device {
-            Some(dev) => {
-                let name: &str = if dev.name.is_empty() {
-                    t.no_device_name
-                } else {
-                    dev.name.as_str()
-                };
-                format!("setupercent — {}: {}%", name, dev.battery_percent)
-            }
-            None => t.no_selection_tooltip.to_string(),
+            .filter(|dev| config.enabled_device_ids.contains(&dev.id))
+            .collect();
+        let active_device = selected
+            .iter()
+            .min_by_key(|dev| dev.battery_percent)
+            .copied();
+        let current_percent = active_device.map(|dev| dev.battery_percent);
+        let tooltip = if selected.is_empty() {
+            t.no_selection_tooltip.to_string()
+        } else {
+            let entries: Vec<String> = selected
+                .iter()
+                .map(|dev| {
+                    let name: &str = if dev.name.is_empty() {
+                        t.no_device_name
+                    } else {
+                        dev.name.as_str()
+                    };
+                    format!("{}: {}%", name, dev.battery_percent)
+                })
+                .collect();
+            format!("setupercent — {}", entries.join(", "))
         };
         drop(config);
         if self.last_tooltip.as_deref() != Some(tooltip.as_str()) {
@@ -388,6 +410,14 @@ impl SetupercentApp {
     }
 
     fn ui_settings(&mut self, ui: &mut egui::Ui, t: &Translations) {
+        egui::ScrollArea::vertical()
+            .auto_shrink([false, false])
+            .show(ui, |ui| {
+                self.ui_settings_content(ui, t);
+            });
+    }
+
+    fn ui_settings_content(&mut self, ui: &mut egui::Ui, t: &Translations) {
         ui.label(
             RichText::new(t.interval_section)
                 .font(bold_font(10.5))
@@ -471,6 +501,43 @@ impl SetupercentApp {
         }
         ui.add_space(12.0);
         ui.label(
+            RichText::new(t.startup_section)
+                .font(bold_font(10.5))
+                .color(COLOR_TEXT_MUTED),
+        );
+        ui.add_space(8.0);
+        let autostart_on = self.autostart_enabled;
+        let mut autostart_toggled = false;
+        egui::Frame::new()
+            .fill(COLOR_CARD_BG)
+            .corner_radius(CornerRadius::same(8))
+            .inner_margin(Margin::symmetric(12, 10))
+            .show(ui, |ui| {
+                ui.horizontal(|ui| {
+                    ui.vertical(|ui| {
+                        ui.label(RichText::new(t.startup_label).color(COLOR_TEXT).size(12.0));
+                        ui.add_space(2.0);
+                        ui.label(
+                            RichText::new(t.startup_hint)
+                                .color(COLOR_TEXT_MUTED)
+                                .size(10.5),
+                        );
+                    });
+                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                        if draw_toggle(ui, autostart_on).clicked() {
+                            autostart_toggled = true;
+                        }
+                    });
+                });
+            });
+        if autostart_toggled {
+            let target = !self.autostart_enabled;
+            if set_autostart(target).is_ok() {
+                self.autostart_enabled = target;
+            }
+        }
+        ui.add_space(12.0);
+        ui.label(
             RichText::new(t.language_section)
                 .font(bold_font(10.5))
                 .color(COLOR_TEXT_MUTED),
@@ -508,11 +575,11 @@ impl SetupercentApp {
                     });
                 });
             });
-        if let Some(l) = new_lang {
-            if l != lang {
-                cfg.language = l;
-                cfg.save();
-            }
+        if let Some(l) = new_lang
+            && l != lang
+        {
+            cfg.language = l;
+            cfg.save();
         }
     }
 
@@ -571,7 +638,7 @@ impl SetupercentApp {
                     );
                     ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
                         ui.label(
-                            RichText::new("JOCRAY Media")
+                            RichText::new("JOCRAY Lab")
                                 .font(bold_font(12.0))
                                 .color(COLOR_TEXT),
                         );
@@ -593,8 +660,7 @@ impl SetupercentApp {
         } else {
             COLOR_CARD_BG
         };
-        ui.painter()
-            .rect_filled(rect, CornerRadius::same(8), bg);
+        ui.painter().rect_filled(rect, CornerRadius::same(8), bg);
         ui.painter().text(
             rect.center(),
             egui::Align2::CENTER_CENTER,
@@ -819,7 +885,7 @@ fn github_mark_image(size: usize) -> egui::ColorImage {
                 prev = cur;
             }
             xs.sort_by(|a, b| a.partial_cmp(b).unwrap_or(std::cmp::Ordering::Equal));
-            for pair in xs.chunks_exact(2) {
+            for pair in xs.as_chunks::<2>().0 {
                 let start = (pair[0] - 0.5).ceil().max(0.0) as usize;
                 let end = ((pair[1] - 0.5).ceil().max(0.0) as usize).min(n);
                 for col in start..end {
@@ -846,10 +912,17 @@ fn github_mark_image(size: usize) -> egui::ColorImage {
 impl eframe::App for SetupercentApp {
     fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
         let ctx = ui.ctx().clone();
+        if self.hide_on_start {
+            self.hide_on_start = false;
+            ctx.send_viewport_cmd(egui::ViewportCommand::Visible(false));
+        }
         match self.tray.poll_events() {
             TrayAction::ShowWindow => {
                 ctx.send_viewport_cmd(egui::ViewportCommand::Visible(true));
                 ctx.send_viewport_cmd(egui::ViewportCommand::Focus);
+            }
+            TrayAction::Refresh => {
+                let _ = self.refresh_tx.send(());
             }
             TrayAction::Quit => {
                 std::process::exit(0);
@@ -882,7 +955,11 @@ impl eframe::App for SetupercentApp {
                     if footer_link(ui, t.footer_license, self.active_doc == Some(Doc::License)) {
                         self.active_doc = Some(Doc::License);
                     }
-                    if footer_link(ui, t.footer_security, self.active_doc == Some(Doc::Security)) {
+                    if footer_link(
+                        ui,
+                        t.footer_security,
+                        self.active_doc == Some(Doc::Security),
+                    ) {
                         self.active_doc = Some(Doc::Security);
                     }
                     if footer_link(
@@ -937,7 +1014,8 @@ impl eframe::App for SetupercentApp {
         let current_lang = self.config.lock().unwrap().language;
         if current_lang != self.last_lang {
             let t = tr(current_lang);
-            self.tray.set_language(t.tray_open, t.tray_quit);
+            self.tray
+                .set_language(t.tray_open, t.tray_refresh, t.tray_quit);
             self.last_lang = current_lang;
             self.last_tooltip = None;
         }
