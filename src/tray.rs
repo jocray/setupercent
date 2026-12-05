@@ -8,6 +8,7 @@ use tray_icon::{
 
 pub enum TrayAction {
     ShowWindow,
+    Refresh,
     Quit,
     None,
 }
@@ -15,8 +16,10 @@ pub enum TrayAction {
 pub struct TrayManager {
     tray_icon: TrayIcon,
     show_item: MenuItem,
+    refresh_item: MenuItem,
     quit_item: MenuItem,
     show_id: MenuId,
+    refresh_id: MenuId,
     quit_id: MenuId,
     font: FontRef<'static>,
 }
@@ -29,8 +32,10 @@ impl TrayManager {
 
         let menu = Menu::new();
         let show_item = MenuItem::new(t.tray_open, true, None);
+        let refresh_item = MenuItem::new(t.tray_refresh, true, None);
         let quit_item = MenuItem::new(t.tray_quit, true, None);
         menu.append(&show_item)?;
+        menu.append(&refresh_item)?;
         menu.append(&quit_item)?;
 
         let initial_icon = Self::render_percent_icon(&font, None)?;
@@ -41,21 +46,25 @@ impl TrayManager {
             .build()?;
 
         let show_id = show_item.id().clone();
+        let refresh_id = refresh_item.id().clone();
         let quit_id = quit_item.id().clone();
 
         Ok(Self {
             tray_icon,
             show_item,
+            refresh_item,
             quit_item,
             show_id,
+            refresh_id,
             quit_id,
             font,
         })
     }
 
-    pub fn set_language(&self, open: &str, quit: &str) {
-        let _ = self.show_item.set_text(open);
-        let _ = self.quit_item.set_text(quit);
+    pub fn set_language(&self, open: &str, refresh: &str, quit: &str) {
+        self.show_item.set_text(open);
+        self.refresh_item.set_text(refresh);
+        self.quit_item.set_text(quit);
     }
 
     pub fn poll_events(&self) -> TrayAction {
@@ -63,6 +72,9 @@ impl TrayManager {
         while let Ok(event) = MenuEvent::receiver().try_recv() {
             if event.id == self.quit_id {
                 return TrayAction::Quit;
+            }
+            if event.id == self.refresh_id {
+                return TrayAction::Refresh;
             }
             if event.id == self.show_id {
                 show = true;
