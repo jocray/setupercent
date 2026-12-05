@@ -1,6 +1,6 @@
 [package]
 name = "setupercent"
-version = "1.1.1"
+version = "0.1.2"
 edition = "2024"
 description = "Minimalist Windows tray utility showing battery percentage for wireless mice, headphones, and keyboards"
 license = "MIT"
@@ -20,6 +20,8 @@ windows = { version = "0.62", features = [
     "Win32_Devices_DeviceAndDriverInstallation",
     "Win32_Devices_Properties",
     "Win32_Foundation",
+    "Win32_Security",
+    "Win32_System_Registry",
 ] }
 winrt-notification = "0.5"
 
