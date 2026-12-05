@@ -2,4 +2,3 @@
 Launch at Windows Startup: A new STARTUP block in Settings registers setupercent under HKCU\Software\Microsoft\Windows\CurrentVersion\Run with the `--minimized` flag, so the app starts quietly in the system tray together with Windows. The registry entry is refreshed automatically on launch if the .exe has been moved. Available in English and Russian.
 Lowest Battery in the Tray: When several devices are selected, the tray icon now shows the lowest battery percentage among the connected ones, so the device that needs charging first is always visible. The tooltip lists every selected device with its current charge.
 Refresh Now: A new "Refresh now" item in the tray icon's context menu triggers an immediate battery poll in the background worker — the device list, notifications and the tray icon update without blocking the UI.
-Rebranding: JOCRAY Media is now JOCRAY Lab — updated in the About tab and the license.
