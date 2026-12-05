@@ -28,7 +28,7 @@ setupercent fixes that: it puts the battery percentage right in the system tray 
 <p align="center">
   <img src="assets/README/docs/preview_multi.png" width="480" alt="Multiple devices">
 </p>
-<p align="center"><em>Track several devices at once and switch between them</em></p>
+<p align="center"><em>Track several devices at once — the tray shows the lowest battery among them</em></p>
 
 <p align="center">
   <img src="assets/README/docs/preview_hover.png" width="480" alt="Hover highlight">
@@ -43,7 +43,7 @@ setupercent fixes that: it puts the battery percentage right in the system tray 
 <p align="center">
   <img src="assets/README/docs/preview_settings.png" width="480" alt="Settings tab">
 </p>
-<p align="center"><em>Refresh interval, low-battery alerts and interface language in Settings</em></p>
+<p align="center"><em>Refresh interval, low-battery alerts, startup options and interface language in Settings</em></p>
 
 <p align="center">
   <img src="assets/README/docs/preview_about.png" width="480" alt="About tab">
@@ -59,8 +59,10 @@ setupercent fixes that: it puts the battery percentage right in the system tray 
 
 - **Battery in the tray** — the number lives right on the icon, always visible, no extra clicks.
 - **Works with any wireless device** that reports battery to the system: mice, headphones, keyboards, gamepads.
-- **Multiple devices** — pick the ones you care about from a list and switch between them.
+- **Multiple devices** — pick the ones you care about from a list. The tray icon shows the lowest battery among the selected devices, and hovering it lists every selected device with its percentage.
 - **Low-battery alerts** — native Windows notifications at 15%, 10% and 5%. Each threshold fires once per discharge cycle and resets after the device charges above 15%. Toggle them on or off in Settings.
+- **Refresh now** — force an immediate battery update from the tray icon's context menu, no waiting for the next interval.
+- **Launch at Windows startup** — an optional toggle in Settings starts setupercent minimized in the tray when Windows boots (a per-user registry Run entry, no admin rights needed).
 - **Clean sidebar navigation** — switch effortlessly between Home, Settings, and About tabs.
 - **Built-in documents** — License, Security and Contributing open right inside the window with a back button and scrollable text.
 - **Configurable interval** — from 1 to 60 minutes, so the system isn't polled needlessly.
@@ -72,9 +74,9 @@ setupercent fixes that: it puts the battery percentage right in the system tray 
 
 1. Launch `setupercent.exe` — the window opens right away, the tray icon appears.
 2. Tick the devices you want to keep an eye on in the Home tab.
-3. Open Settings to set a refresh interval (e.g. 5 minutes), toggle low-battery alerts and choose your language.
+3. Open Settings to set a refresh interval (e.g. 5 minutes), toggle low-battery alerts, enable launch at Windows startup and choose your language.
 4. Close the window. It tucks into the tray, and the battery percentage keeps updating in the background.
-5. To bring the window back, click the tray icon. To quit, use the tray icon's context menu.
+5. To bring the window back, click the tray icon. Its context menu also offers "Refresh now" for an instant battery update and "Quit" to exit.
 
 ## Installation
 
