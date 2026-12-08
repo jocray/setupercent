@@ -1,20 +1,17 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
-mod app;
-mod battery;
 mod config;
-mod notifier;
-mod tray;
+mod system;
+mod ui;
 
-use app::SetupercentApp;
-use battery::{DeviceInfo, fetch_connected_devices};
 use config::AppConfig;
 use eframe::egui;
-use notifier::LowBatteryNotifier;
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError};
 use std::sync::{Arc, Mutex};
 use std::thread;
 use std::time::{Duration, Instant};
+use system::{DeviceInfo, LowBatteryNotifier, fetch_connected_devices};
+use ui::SetupercentApp;
 
 fn spawn_battery_worker(
     devices: Arc<Mutex<Vec<DeviceInfo>>>,
