@@ -281,9 +281,6 @@ impl eframe::App for SetupercentApp {
                     if footer_link(ui, t.footer_license, self.active_doc == Some(Doc::License)) {
                         self.active_doc = Some(Doc::License);
                     }
-                    if footer_link(ui, t.footer_security, self.active_doc == Some(Doc::Security)) {
-                        self.active_doc = Some(Doc::Security);
-                    }
                     if footer_link(
                         ui,
                         t.footer_contributing,

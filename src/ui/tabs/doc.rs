@@ -8,7 +8,6 @@ use eframe::egui::{self, CornerRadius, Margin, RichText, Vec2};
 #[derive(Clone, Copy, PartialEq, Eq)]
 pub(crate) enum Doc {
     License,
-    Security,
     Contributing,
 }
 
@@ -16,7 +15,6 @@ impl Doc {
     fn title(self) -> &'static str {
         match self {
             Doc::License => "LICENSE",
-            Doc::Security => "SECURITY.md",
             Doc::Contributing => "CONTRIBUTING.md",
         }
     }
@@ -24,7 +22,6 @@ impl Doc {
     fn content(self) -> &'static str {
         match self {
             Doc::License => include_str!("../../../LICENSE"),
-            Doc::Security => include_str!("../../../SECURITY.md"),
             Doc::Contributing => include_str!("../../../CONTRIBUTING.md"),
         }
     }

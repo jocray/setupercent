@@ -38,7 +38,6 @@ pub struct Translations {
     pub about_license: &'static str,
     pub about_author: &'static str,
     pub footer_license: &'static str,
-    pub footer_security: &'static str,
     pub footer_contributing: &'static str,
 }
 
@@ -72,7 +71,6 @@ pub const EN: Translations = Translations {
     about_license: "License",
     about_author: "Author",
     footer_license: "License",
-    footer_security: "Security",
     footer_contributing: "Contributing",
 };
 
@@ -106,7 +104,6 @@ pub const RU: Translations = Translations {
     about_license: "Лицензия",
     about_author: "Автор",
     footer_license: "Лицензия",
-    footer_security: "Безопасность",
     footer_contributing: "Участие",
 };
 

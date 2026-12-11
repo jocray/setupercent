@@ -1,51 +1,46 @@
 # Contributing to setupercent
 
-Thanks for taking the time to make setupercent better. Whether it's a bug report, a suggestion, or a pull request — every contribution counts.
+Thanks for taking the time to make **setupercent** better — an open-source Windows utility by **JOCRAY Lab**. Whether it's a bug report, a suggestion, or a pull request — every contribution counts.
 
-## Reporting bugs
+## How You Can Help
 
-Open a new issue using the [bug report template](.github/ISSUE_TEMPLATE/bug_report.md). The more details you provide, the faster it can be fixed. Please include:
+- **Report bugs:** Open a new issue using the [bug report template](.github/ISSUE_TEMPLATE/bug_report.md). The more details you provide, the faster it can be fixed. Please include:
+  - Windows version
+  - setupercent version (shown in the title bar)
+  - The device model that is affected
+- **Suggest features:** Use the [feature request template](.github/ISSUE_TEMPLATE/feature_request.md). Describe the problem you want solved, not just the solution — it leaves room for better ideas.
+- **Submit Pull Requests:** Fix bugs, add translations, or refactor polling logic.
 
-- Windows version
-- setupercent version (shown in the title bar)
-- The device model that is affected
+## Project Principles
 
-## Suggesting features
+1. **Zero-dependency and lightweight:** The binary stays around 2 MB. No WebView, no frameworks, no unnecessary crates.
+2. **Native Windows integration:** Tray, notifications, registry autostart — all via Win32 APIs, no third-party wrappers where avoidable.
+3. **Bilingual parity:** Every user-facing string must be added to both the English and Russian dictionaries.
 
-Use the [feature request template](.github/ISSUE_TEMPLATE/feature_request.md). Describe the problem you want solved, not just the solution — it leaves room for better ideas.
-
-## Pull requests
+## Technical Setup
 
 1. Fork the repository and create a branch from `main`.
 2. Keep the change focused. One logical change per pull request.
 3. Match the existing code style. The project uses standard Rust formatting:
-   ```bash
-   cargo fmt
-   cargo clippy -- -D warnings
-   ```
-4. Make sure everything builds:
-   ```bash
-   cargo build --release
-   ```
-5. Write a clear pull request title and describe what was changed and why.
-
-## Development setup
 
 ```bash
-git clone https://github.com/jocray/setupercent
-cd setupercent
+cargo fmt
+cargo clippy -- -D warnings
+```
+
+4. Make sure everything builds:
+
+```bash
 cargo build --release
 ```
 
 The resulting binary is at `target/release/setupercent.exe`.
 
-## Commit messages
+5. Write a clear pull request title and describe what was changed and why.
 
-Short, imperative, present tense — `fix tray icon flicker`, `add Russian translation`, `refactor battery polling`.
+## Commit Messages
 
-## Code of conduct
-
-Be respectful. Assume good faith. Keep discussions focused on the project.
+Short, imperative, present tense — for example, `fix tray icon flicker`, `add Russian translation`, `refactor battery polling`.
 
 ## License
 
